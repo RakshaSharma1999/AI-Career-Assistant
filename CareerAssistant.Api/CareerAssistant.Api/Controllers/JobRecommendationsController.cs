@@ -1,4 +1,5 @@
-﻿using CareerAssistant.Core.IRepositories;
+﻿using CareerAssistant.Core.DTOs;
+using CareerAssistant.Core.IRepositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,14 +49,14 @@ namespace CareerAssistant.Api.Controllers
                 if (result == null)
                 {
                     _logger.LogWarning($"Resume with ID {resumeId} not found.");    
-                    return NotFound($"Resume with ID {resumeId} not found.");
+                    return NotFound(ApiResponse<IEnumerable<JobRecommendationDto>>.Fail($"Resume with ID {resumeId} not found."));
                 }
-                return Ok(result);
+                return Ok(ApiResponse<IEnumerable<JobRecommendationDto>>.Ok(result, "Job recommendations generated successfully."));
             }
             catch (InvalidOperationException ex)
             {
                 _logger.LogError(ex, $"Resume with ID {resumeId} not found.");
-                return StatusCode(StatusCodes.Status502BadGateway, $"Error generating job recommendations: {ex.Message}");
+                return StatusCode(StatusCodes.Status502BadGateway, ApiResponse<IEnumerable<JobRecommendationDto>>.Fail($"Error generating job recommendations: {ex.Message}"));
             }
         }
 
@@ -76,9 +77,9 @@ namespace CareerAssistant.Api.Controllers
             if(jobrecommendations ==null || !jobrecommendations.Any())
             {
                 _logger.LogWarning($"No job recommendations found for resume ID {resumeId}.");
-                return NotFound($"No job recommendations found for resume ID {resumeId}.");
+                return NotFound(ApiResponse<IEnumerable<JobRecommendationDto>>.Fail($"No job recommendations found for resume ID {resumeId}."));
             }
-            return Ok(jobrecommendations);
+            return Ok(ApiResponse<IEnumerable<JobRecommendationDto>>.Ok(jobrecommendations, "Job recommendations retrieved successfully."));
         }
 
         #endregion

@@ -1,4 +1,5 @@
-﻿using CareerAssistant.Core.IServices;
+﻿using CareerAssistant.Core.DTOs;
+using CareerAssistant.Core.IServices;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,15 +28,15 @@ namespace CareerAssistant.Api.Controllers
                 if (result == null)
                 {
                     _logger.LogWarning("Resume with ID {ResumeId} not found for improvement.", resumeId);
-                    return NotFound("Resume not found.");
+                    return NotFound(ApiResponse<ImprovedResumeDto>.Fail("Resume not found."));
                 }
                 _logger.LogInformation("Successfully improved resume with ID {ResumeId}.", resumeId);
-                return Ok(result);
+                return Ok(ApiResponse<ImprovedResumeDto>.Ok(result, "Resume improved successfully."));
             }
             catch (InvalidOperationException ex)
             {
                 _logger.LogError(ex, "Error improving resume with ID {ResumeId}.", resumeId);
-                return StatusCode(502, ex.Message);
+                return StatusCode(502, ApiResponse<ImprovedResumeDto>.Fail("An error occurred while improving the resume."));
             }
         }
 
@@ -46,10 +47,10 @@ namespace CareerAssistant.Api.Controllers
             if (improvedResumes == null)
             {
                 _logger.LogWarning("Improved resume with ID {ResumeId} not found.", resumeId);
-                return NotFound("Improved resume not found.");
+                return NotFound(ApiResponse<ImprovedResumeDto>.Fail("Improved resume not found."));
             }
             _logger.LogInformation("Successfully retrieved improved resume with ID {ResumeId}.", resumeId);
-            return Ok(improvedResumes);
+            return Ok(ApiResponse<IEnumerable<ImprovedResumeDto>>.Ok(improvedResumes, "Improved resume retrieved successfully."));
         }
 
         [HttpGet("{improvedResumeId}/pdf")]
@@ -63,7 +64,7 @@ namespace CareerAssistant.Api.Controllers
                 if (pdf == null)
                 {
                     _logger.LogWarning("PDF for improved resume with ID {ImprovedResumeId} not found.", improvedResumeId);
-                    return NotFound("Improved resume not found.");
+                    return NotFound(ApiResponse<ImprovedResumeDto>.Fail("Improved resume not found."));
                 }
 
                 _logger.LogInformation("Successfully generated PDF for improved resume with ID {ImprovedResumeId}.", improvedResumeId);
@@ -71,7 +72,7 @@ namespace CareerAssistant.Api.Controllers
             }
             catch(Exception ex) {
                 _logger.LogError(ex, "Error downloading PDF for improved resume with ID {ImprovedResumeId}.", improvedResumeId);
-                return StatusCode(500, "An error occurred while generating the PDF.");
+                return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<ImprovedResumeDto>.Fail("An error occurred while generating the PDF."));
             }
         }
     }

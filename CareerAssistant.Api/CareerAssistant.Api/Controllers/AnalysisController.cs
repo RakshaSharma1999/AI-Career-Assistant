@@ -1,4 +1,5 @@
-﻿using CareerAssistant.Core.IServices;
+﻿using CareerAssistant.Core.DTOs;
+using CareerAssistant.Core.IServices;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,15 +49,15 @@ public class AnalysisController : ControllerBase
             if (result == null)
             {
                 _logger.LogWarning("Resume with ID {ResumeId} not found for analysis.", resumeId);
-                return NotFound($"Resume with ID {resumeId} not found.");
+                return NotFound(ApiResponse<AnalysisResultDto>.Fail($"Resume with ID {resumeId} not found."));
             }
             _logger.LogInformation("Successfully analyzed resume with ID {ResumeId}.", resumeId);
-            return Ok(result);
+            return Ok(ApiResponse<AnalysisResultDto>.Ok(result, "Analysis completed."));
         }
         catch (InvalidOperationException ex)
         {
             _logger.LogError(ex, "An error occurred while analyzing the resume with ID {ResumeId}", resumeId);
-            return StatusCode(StatusCodes.Status502BadGateway, $"An error occurred while analyzing the resume: {ex.Message}");
+            return StatusCode(StatusCodes.Status502BadGateway, ApiResponse<AnalysisResultDto>.Fail($"An error occurred while analyzing the resume: {ex.Message}"));
         }
     }
 
@@ -79,15 +80,15 @@ public class AnalysisController : ControllerBase
             if (results == null || !results.Any())
             {
                 _logger.LogWarning("No analysis results found for resume with ID {ResumeId}.", resumeId);
-                return NotFound($"No analysis results found for resume with ID {resumeId}.");
+                return NotFound(ApiResponse<IEnumerable<AnalysisResultDto>>.Fail($"No analysis results found for resume with ID {resumeId}."));
             }
             _logger.LogInformation("Successfully retrieved analysis results for resume with ID {ResumeId}.", resumeId);
-            return Ok(results);
+            return Ok(ApiResponse<IEnumerable<AnalysisResultDto>>.Ok(results, "Analysis results retrieved successfully."));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "An error occurred while retrieving analysis results for resume with ID {ResumeId}", resumeId);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"An error occurred while retrieving analysis results: {ex.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, ApiResponse<IEnumerable<AnalysisResultDto>>.Fail($"An error occurred while retrieving analysis results: {ex.Message}"));
         }
     }
 
